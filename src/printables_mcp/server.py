@@ -106,7 +106,7 @@ async def _download_link(client: PrintablesClient, model_id: str, file: ModelFil
     return link.model_copy(update={"error": ", ".join(messages) or "no link returned"})
 
 
-async def search_models(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+async def search_models(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     ctx: PrintablesContext,
     query: Annotated[str, Field(description="Search text; empty string lists everything")],
     limit: PageSize = 10,
