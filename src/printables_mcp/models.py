@@ -299,6 +299,10 @@ class DownloadLinks(BaseModel):
     """Download links for the requested files of a model."""
 
     model_id: str
+    files_page_url: str | None = Field(
+        default=None,
+        description="Browser page for manual downloads when Turnstile blocks a file; not a direct file URL",
+    )
     links: list[DownloadLink]
 
 

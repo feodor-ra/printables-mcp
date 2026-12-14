@@ -170,7 +170,7 @@ async def get_download_links(
     """Get direct download URLs (valid for 24 hours) for a model's files.
 
     Files that cannot be downloaded anonymously (paid or club-only models) come back with an `error` instead of a
-    URL; the other files are unaffected.
+    URL; the other files are unaffected. If Turnstile blocks a file, offer `files_page_url` for manual download.
 
     Returns:
         One link or error per requested file.
@@ -200,7 +200,12 @@ async def get_download_links(
                 )
             else:
                 tg.start_soon(fetch, index, target)
-    return DownloadLinks(model_id=files.model_id, links=[links[index] for index in sorted(links)])
+    needs_browser = any("turnstile_verification_failed" in (link.error or "").split(", ") for link in links.values())
+    return DownloadLinks(
+        model_id=files.model_id,
+        files_page_url=f"{files.model_url}/files" if needs_browser else None,
+        links=[links[index] for index in sorted(links)],
+    )
 
 
 async def list_categories(ctx: PrintablesContext) -> Categories:
