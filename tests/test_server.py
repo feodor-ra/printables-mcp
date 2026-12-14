@@ -13,7 +13,9 @@ from printables_mcp import server
 pytestmark = pytest.mark.anyio
 
 
-def link_route(*, premium: str | None = None, broken: str | None = None) -> Callable[[dict[str, Any]], httpx2.Response]:
+def link_route(
+    *, premium: str | None = None, broken: str | None = None, turnstile: str | None = None
+) -> Callable[[dict[str, Any]], httpx2.Response]:
     """Answer ``GetDownloadLink``: a link per file, a premium refusal or a broken response for chosen IDs.
 
     Returns:
@@ -24,6 +26,8 @@ def link_route(*, premium: str | None = None, broken: str | None = None) -> Call
         file_id = body["variables"]["id"]
         if file_id == broken:
             return httpx2.Response(400, text="<html>Bad Request</html>")
+        if file_id == turnstile:
+            return httpx2.Response(200, json=load("link_turnstile_error"))
         if file_id == premium:
             return httpx2.Response(200, json=load("link_premium_error"))
         link = f"https://files.printables.com/{body['variables']['fileType']}/{file_id}"
@@ -196,7 +200,9 @@ async def test_get_download_links_for_selected_files(mcp_client: Client, api: Fa
     api.reply("ModelFiles", "files_3161")
     api.handle("GetDownloadLink", link_route(premium="240956", broken="13745"))
     file_ids = ["7763318", "240956", "nope", "13745", "7763318"]
-    links = (await call(mcp_client, "get_download_links", model="3161", file_ids=file_ids))["links"]
+    result = await call(mcp_client, "get_download_links", model="3161", file_ids=file_ids)
+    assert result["files_page_url"] is None
+    links = result["links"]
     by_id = {link["file_id"]: link for link in links}
     assert list(by_id) == ["7763318", "240956", "nope", "13745"]
     assert by_id["7763318"]["url"] == "https://files.printables.com/pack/7763318"
@@ -211,6 +217,21 @@ async def test_get_download_links_for_selected_files(mcp_client: Client, api: Fa
         "error": "file_not_found",
     }
     assert "HTTP 400" in by_id["13745"]["error"]
+
+
+async def test_download_links_turnstile(mcp_client: Client, api: FakeAPI) -> None:
+    """Offer one browser page alongside, not instead of, per-file results."""
+    api.reply("ModelFiles", "files_3161")
+    api.handle("GetDownloadLink", link_route(turnstile="49068"))
+    result = await call(mcp_client, "get_download_links", model="3161", file_ids=["49068", "240956"])
+    assert result["files_page_url"] == "https://www.printables.com/model/3161-3d-benchy/files"
+    blocked, available = result["links"]
+    assert (blocked["name"], blocked["error"], blocked["url"]) == (
+        "3dbenchy.stl",
+        "turnstile_verification_failed",
+        None,
+    )
+    assert available["url"] == "https://files.printables.com/gcode/240956"
 
 
 async def test_get_download_links_without_reason(mcp_client: Client, api: FakeAPI) -> None:

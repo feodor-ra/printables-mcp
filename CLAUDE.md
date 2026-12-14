@@ -37,7 +37,7 @@ Repo root also has `server.json` (MCP Registry metadata), `Dockerfile` and `glam
 
 - Own implementation, not a fork of any existing Printables MCP server.
 - Links only: the server never writes files to disk.
-- Per-file download failures are returned per file; only model-level failures raise `ToolError`.
+- Per-file download failures are returned per file; only model-level failures raise `ToolError`. When Turnstile refuses a link, `get_download_links` also returns one model-level `files_page_url` for manual download; per-file `url` remains null for blocked files.
 
 ## Conventions
 

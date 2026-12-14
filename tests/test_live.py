@@ -41,10 +41,17 @@ async def test_model_card(live_client: Client) -> None:
 
 
 async def test_files_and_download_link(live_client: Client) -> None:
-    """An STL of the 3DBenchy gets a working download link."""
-    files = (await call(live_client, "list_model_files", model=BENCHY))["files"]
+    """An STL of the 3DBenchy gets a working link or a files page if Turnstile blocks the request."""
+    listing = await call(live_client, "list_model_files", model=BENCHY)
+    files = listing["files"]
     stl = next(file for file in files if file["kind"] == "stl")
-    links = (await call(live_client, "get_download_links", model=BENCHY, file_ids=[stl["id"]]))["links"]
+    result = await call(live_client, "get_download_links", model=BENCHY, file_ids=[stl["id"]])
+    links = result["links"]
+    if links[0]["error"] == "turnstile_verification_failed":
+        assert links[0]["url"] is None
+        assert result["files_page_url"] == f"{listing['model_url']}/files"
+        return
+    assert result["files_page_url"] is None
     assert links[0]["error"] is None
     async with httpx2.AsyncClient() as http:
         response = await http.head(links[0]["url"])

@@ -47,7 +47,7 @@ Without installing: `uvx printables-mcp`.
 | `search_models` | Text search with pagination (`limit`, `offset`, total count) and filters: category, price (`free` / `paid`), licenses, published within N days, has user prints. Orderings: best match, popular, latest, rating, makes count. |
 | `get_model` | Full model card: description as Markdown, tags, category path, license, materials, printer, print time, filament weight, images, PDF, remix sources, stats, price. |
 | `list_model_files` | Every file group in one request: model files (STL/3MF/STEP…), G-code with printer, material, layer height, nozzle and print time, SLA files, other files, ZIP packs. |
-| `get_download_links` | Direct download URLs (valid 24 h) for all or selected files, fetched in parallel. Files of paid or club-only models come back with a per-file reason instead of failing the call. |
+| `get_download_links` | Direct download URLs (valid 24 h) for all or selected files, fetched in parallel. Files of paid or club-only models come back with a per-file reason instead of failing the call. If Turnstile blocks a file, `files_page_url` points to the model’s files page for manual download. |
 | `list_categories` | All categories with their full paths (IDs for the search filter). |
 | `list_licenses` | All licenses (IDs for the search filter). |
 | `get_author` | Author profile by ID, handle or profile URL. |

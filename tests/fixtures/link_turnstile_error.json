@@ -1,0 +1,16 @@
+{
+  "data": {
+    "result": {
+      "ok": false,
+      "errors": [
+        {
+          "field": "non_field_error",
+          "messages": [
+            "turnstile_verification_failed"
+          ]
+        }
+      ],
+      "output": null
+    }
+  }
+}
